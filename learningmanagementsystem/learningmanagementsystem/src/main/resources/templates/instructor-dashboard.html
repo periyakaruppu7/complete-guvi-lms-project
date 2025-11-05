@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Instructor Dashboard | LearnSphere</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- ✅ Uploadcare Widget -->
+    <script>
+        UPLOADCARE_PUBLIC_KEY = "34d5ce3acba64ba40cfb";
+    </script>
+    <script src="https://ucarecdn.com/libs/widget/3.x/uploadcare.full.min.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-6">
+
+    <!-- Header -->
+    <header class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-indigo-700">
+            Welcome, <span th:text="${instructorName}"></span>
+        </h1>
+        <a href="/logout" class="text-red-600 hover:underline">Logout</a>
+    </header>
+
+    <!-- Courses Section -->
+    <section class="bg-white p-6 rounded-lg shadow-lg">
+        <h2 class="text-xl font-semibold mb-4 text-gray-800">Your Courses</h2>
+
+        <table class="w-full border border-gray-300 rounded-md overflow-hidden">
+            <thead>
+                <tr class="bg-gray-200 text-left text-gray-700">
+                    <th class="p-2 border">Title</th>
+                    <th class="p-2 border">Description</th>
+                    <th class="p-2 border">Add Lesson</th>
+                    <th class="p-2 border">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="course : ${courses}" class="hover:bg-gray-50">
+                    <td class="p-2 border font-medium text-gray-900" th:text="${course.title}"></td>
+                    <td class="p-2 border text-gray-700" th:text="${course.description}"></td>
+                    <td class="p-2 border">
+                        <form th:action="@{'/instructor/add-lesson/' + ${course.id}}" method="post" class="space-y-2">
+
+                            <input type="text" name="title" placeholder="Lesson Title"
+                                required class="border p-2 w-full rounded">
+
+                            <textarea name="content" placeholder="Lesson Description"
+                                required class="border p-2 w-full rounded"></textarea>
+
+                            <!-- ✅ Uploadcare PDF Upload -->
+                            <label class="block text-sm text-gray-600">Upload PDF File:</label>
+                            <input type="hidden" role="uploadcare-uploader" name="pdfUrl"
+                                data-public-key="YOUR_UPLOADCARE_PUBLIC_KEY"
+                                data-tabs="file camera url gdrive dropbox"
+                                data-multiple="false"
+                                data-clearable />
+
+                            <!-- ✅ Video URL -->
+                            <label class="block text-sm text-gray-600 mt-2">Video URL:</label>
+                            <input type="url" name="videoUrl" placeholder="https://example.com/video"
+                                class="border p-2 w-full rounded">
+
+                            <button type="submit"
+                                class="bg-blue-600 text-white px-3 py-1.5 rounded hover:bg-blue-700 transition w-full">
+                                ➕ Add Lesson
+                            </button>
+                        </form>
+                    </td>
+                    <td class="p-2 border text-center">
+                        <a th:href="@{'/instructor/course/' + ${course.id} + '/students'}"
+                            class="text-indigo-600 hover:underline">View Students</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- Add New Course -->
+    <section class="bg-white p-6 rounded-lg shadow-lg mt-8">
+        <h2 class="text-xl font-semibold mb-4 text-gray-800">Add New Course</h2>
+        <form action="/instructor/add-course" method="post" class="space-y-3">
+            <input type="text" name="title" placeholder="Course Title"
+                class="border p-2 w-full rounded" required>
+
+            <textarea name="description" placeholder="Description"
+                class="border p-2 w-full rounded" required></textarea>
+
+            <button type="submit"
+                class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition">
+                ✅ Create Course
+            </button>
+        </form>
+    </section>
+
+</body>
+</html>

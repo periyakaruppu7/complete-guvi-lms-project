@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Home | LearnSphere</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-4 shadow-lg flex justify-between items-center">
+        <h1 class="text-2xl font-bold flex items-center space-x-2">
+            <span>🎓</span>
+            <span>GPLearn</span>
+        </h1>
+        <div class="space-x-6 flex items-center">
+            <span class="text-sm sm:text-base" th:text="'Welcome, ' + ${username}"></span>
+            <a href="/logout" class="bg-white/20 px-4 py-2 rounded-lg hover:bg-white/30 transition">Logout</a>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div th:if="${message}" class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mx-6 mt-4">
+        <span th:text="${message}"></span>
+    </div>
+    <div th:if="${error}" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mx-6 mt-4">
+        <span th:text="${error}"></span>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 container mx-auto px-6 py-10">
+
+        <!-- Available Courses -->
+        <section>
+            <h2 class="text-3xl font-semibold text-center text-gray-800 mb-10">Available Courses</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <div th:each="course : ${courses}" 
+                     class="bg-white rounded-2xl shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
+                    <div class="p-5">
+                        <h3 class="text-xl font-bold text-indigo-600 mb-2" th:text="${course.title}">Course Title</h3>
+                        <p class="text-gray-600 mb-4 line-clamp-3" th:text="${course.description}">Course Description</p>
+                        <div class="flex justify-between items-center">
+                            <!-- Enroll button -->
+                            <button type="button" 
+                                    class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition enroll-btn"
+                                    th:data-course-id="${course.id}"
+                                    th:data-course-title="${course.title}"
+                                    th:data-course-description="${course.description}">
+                                Enroll
+                            </button>
+                            <a th:href="@{/courses/{id}/lessons(id=${course.id})}" 
+                               class="text-indigo-600 font-medium hover:underline">View Lessons</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- My Enrolled Courses -->
+        <section class="mt-16">
+            <h2 class="text-3xl font-semibold text-center text-gray-800 mb-10">My Enrolled Courses</h2>
+
+            <div id="noEnrolledMsg" th:if="${#lists.isEmpty(enrolledCourses)}" 
+                 class="text-center text-gray-600 italic">
+                You haven't enrolled in any courses yet. Explore and start learning!
+            </div>
+
+            <div id="enrolledCoursesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div th:each="course : ${enrolledCourses}" 
+                     class="bg-gradient-to-r from-green-50 to-green-100 border border-green-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition">
+                    <h3 class="text-xl font-bold text-green-700 mb-2" th:text="${course.title}">Course Title</h3>
+                    <p class="text-gray-700 mb-4" th:text="${course.description}">Course Description</p>
+                    <a th:href="@{/courses/{id}/lessons(id=${course.id})}" 
+                       class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                        Start Learning
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 py-6 text-center mt-auto">
+        <p>© 2025 <span class="font-semibold text-white">periyakaruppu</span>. All rights reserved.</p>
+    </footer>
+
+    <!-- AJAX Script -->
+    <script>
+        document.querySelectorAll('.enroll-btn').forEach(button => {
+            button.addEventListener('click', async () => {
+                const courseId = button.getAttribute('data-course-id');
+                const title = button.getAttribute('data-course-title');
+                const description = button.getAttribute('data-course-description');
+
+                try {
+                    const response = await fetch('/enroll', {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: new URLSearchParams({ courseId })
+                    });
+
+                    if (response.ok) {
+                        // Remove "no enrolled courses" message if it exists
+                        const msg = document.getElementById('noEnrolledMsg');
+                        if (msg) msg.style.display = 'none';
+
+                        // Add new course to enrolled section
+                        const grid = document.getElementById('enrolledCoursesGrid');
+                        const newCard = document.createElement('div');
+                        newCard.className = "bg-gradient-to-r from-green-50 to-green-100 border border-green-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition";
+                        newCard.innerHTML = `
+                            <h3 class="text-xl font-bold text-green-700 mb-2">${title}</h3>
+                            <p class="text-gray-700 mb-4">${description}</p>
+                            <a href="/courses/${courseId}/lessons" 
+                               class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                                Start Learning
+                            </a>
+                        `;
+                        grid.appendChild(newCard);
+
+                        // Disable enroll button after enrolling
+                        button.disabled = true;
+                        button.innerText = "Enrolled ✓";
+                        button.classList.add('bg-gray-400', 'cursor-not-allowed');
+                    } 
+                    else if (response.status === 409) {
+                        alert("⚠️ You are already enrolled in this course!");
+                        button.disabled = true;
+                        button.innerText = "Enrolled ✓";
+                        button.classList.add('bg-gray-400', 'cursor-not-allowed');
+                    } 
+                    else {
+                        alert("❌ Failed to enroll. Please try again.");
+                    }
+                } catch (error) {
+                    console.error(error);
+                    alert("⚠️ Error enrolling in the course.");
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

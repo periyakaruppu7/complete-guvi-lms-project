@@ -1,0 +1,49 @@
+    <!DOCTYPE html>
+    <html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <title>Enrolled Students</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <!-- <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"> -->
+    </head>
+    <body class="bg-gray-100 min-h-screen p-6">
+
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-800">Enrolled Students</h1>
+            <a href="/instructor/dashboard"
+            class="bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700">
+            ⬅ Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Students Table -->
+        <div class="bg-white shadow-lg rounded-lg p-6">
+            <table class="w-full border-collapse">
+                <thead>
+                    <tr class="bg-gray-200 text-gray-700">
+                        <th class="py-3 px-4 text-left border-b">ID</th>
+                        <th class="py-3 px-4 text-left border-b">Name</th>
+                        <th class="py-3 px-4 text-left border-b">Email</th>
+                        <th class="py-3 px-4 text-left border-b">Role</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="student : ${students}" class="hover:bg-gray-100 border-b">
+                        <td class="py-3 px-4" th:text="${student.id}"></td>
+                        <td class="py-3 px-4" th:text="${student.username}"></td>
+                        <td class="py-3 px-4" th:text="${student.email}"></td>
+                        <td class="py-3 px-4" th:text="${student.role}"></td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(students)}">
+                        <td colspan="4" class="text-center text-gray-500 py-4">
+                            No students enrolled in this course yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </body>
+    </html>
